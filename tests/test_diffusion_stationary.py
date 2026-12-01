@@ -30,3 +30,62 @@ def test_solucion_manufacturada():
     assert np.max(np.abs(u_thomas - u_ex)) < 1e-3
     u_scipy, _, _, _ = solve_and_compare(A_lower, A_main, A_upper, b)
     assert np.allclose(u_thomas, u_scipy, atol=1e-10)
+    # ============================================================
+# PRUEBAS ADICIONALES DE VALIDACIÓN
+# ============================================================
+
+from minipde.mesh import crear_malla
+
+
+def test_longitud_invalida():
+    with pytest.raises(ValueError):
+        crear_malla(-1.0, 21)
+
+
+def test_numero_nodos_invalido():
+    with pytest.raises(ValueError):
+        crear_malla(1.0, 2.5)
+
+
+def test_conductividad_negativa():
+    with pytest.raises(ValueError):
+        assemble_system(
+            21, L, lambda x: -1.0,
+            q_manufacturada, u0, h, u_inf
+        )
+
+
+def test_fuente_no_finita():
+    with pytest.raises(ValueError):
+        assemble_system(
+            21, L, k_manufacturada,
+            lambda x: np.nan, u0, h, u_inf
+        )
+
+
+def test_coeficiente_robin_invalido():
+    with pytest.raises(ValueError):
+        assemble_system(
+            21, L, k_manufacturada,
+            q_manufacturada, u0, -1.0, u_inf
+        )
+
+
+def test_dimensiones_incorrectas():
+    with pytest.raises(ValueError):
+        thomas_solver(
+            np.ones(2),
+            np.ones(4),
+            np.ones(2),
+            np.ones(3)
+        )
+
+
+def test_pivote_nulo():
+    with pytest.raises(ValueError):
+        thomas_solver(
+            np.ones(2),
+            np.zeros(3),
+            np.ones(2),
+            np.ones(3)
+        )
